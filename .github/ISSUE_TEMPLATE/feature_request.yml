@@ -1,0 +1,10 @@
+name: Feature request
+description: Propose a focused improvement
+title: "[Feature] "
+body:
+  - type: textarea
+    attributes:
+      label: Problem and proposed behavior
+      description: Describe the use case, why native execution is insufficient and the expected behavior.
+    validations:
+      required: true

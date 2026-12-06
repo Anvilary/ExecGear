@@ -1,0 +1,16 @@
+name: Bug report
+description: Report reproducible incorrect behavior
+title: "[Bug] "
+body:
+  - type: textarea
+    attributes:
+      label: Environment and revision
+      description: ExecGear version, Linux kernel, Python version and invocation context.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Minimal safe command and steps, expected behavior, actual receipt or error. Redact secrets and private logs.
+    validations:
+      required: true

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "execgear"
+dynamic = ["version"]
+description = "Recoverable, event-driven command execution for developers and AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Anvilary Tools"}]
+keywords = ["ai-agents", "cli", "linux", "process-supervision", "automation", "job-control"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://anvilary.tools"
+Repository = "https://github.com/Anvilary/ExecGear"
+Documentation = "https://github.com/Anvilary/ExecGear/tree/main/docs"
+Issues = "https://github.com/Anvilary/ExecGear/issues"
+
+[project.optional-dependencies]
+dev = ["build>=1.2,<2", "ruff>=0.9,<1", "setuptools>=77", "wheel"]
+
+[project.scripts]
+execgear = "execgear.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "execgear.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["execgear*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E4", "E7", "E9", "F", "I001",
+    "C408", "PLW1510", "UP022",
+    "SIM117", "BLE001",
+]

@@ -1,0 +1,13 @@
+include LICENSE NOTICE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md Makefile
+include .github/RELEASE_CHECKLIST.md
+recursive-include docs *.md
+recursive-include integrations *.md *.js
+recursive-include tests *.py *.cjs
+recursive-include tooling *.py
+recursive-include benchmarks *.py *.md
+prune evidence
+prune benchmarks/live
+prune benchmarks/agy
+prune benchmarks/codex
+prune integrations/agy
+exclude pollguard.py
