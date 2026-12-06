@@ -11,8 +11,11 @@ macOS, Windows, network filesystems and environments lacking these process primi
 
 ## Tested 0.1.2 Environments
 
-- **GitHub CI matrix** (prior release-candidate qualification): `ubuntu-latest` across Python `3.10`, `3.11`, `3.12`, `3.13`, and `3.14` (26 Python regression tests and 2 offline JavaScript integration tests). Remote CI must be re-verified after publishing the clean public repository.
+- **GitHub CI matrix**: verified on `ubuntu-latest` across Python `3.10`, `3.11`, `3.12`, `3.13`, and `3.14` (26 Python regression tests and 2 offline JavaScript integration tests) in GitHub Actions run `47680909511` against release revision `2d2b3e4cf3096083bdf92d0ab4e9f1cc9d393523`.
 - **Local Linux qualification**: Ubuntu 26.04.1 LTS (`x86_64`, Linux `7.0.0-44-generic`), Python `3.14.4`, clean wheel/sdist build, offline sdist rebuild, and isolated runtime smoke tests.
+- **Agent host verification (0.1.2)**:
+  - `agy 1.5.25` (`gemini-4-hydrogen-medium`): verified `execgear run` and cross-session `execgear start` / `execgear list` / `execgear wait` recovery with a private `0700` `EXECGEAR_HOME` under `/tmp`.
+  - `codex-cli 0.169.0` (`gpt-6.2-sol`, `workspace-write` sandbox): verified `execgear run` within a single tool call using a private `0700` `EXECGEAR_HOME` under `/tmp`. In the tested `workspace-write` configuration and recovery scenario, cross-call `execgear start` / `execgear wait` was not supported across tool calls because Codex's `bwrap` PID namespace tore down detached descendants on tool-call exit (`state="lost"`); other or future Codex execution configurations are not claimed to behave identically.
 
 ## Evidence levels
 
