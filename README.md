@@ -1,3 +1,5 @@
+![Anvilary Tools, practical software forged with care](https://raw.githubusercontent.com/Anvilary/.github/main/profile/assets/anvilary-readme-banner-1920x640.png)
+
 # ExecGear
 
 **Recoverable command execution for developers and AI agents.**
