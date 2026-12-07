@@ -3,9 +3,9 @@
 Version, candidate SHA, branch, environment, rollback artifact and release approval must be recorded before publication.
 
 - [ ] Candidate is frozen, clean and version/changelog match.
-- [ ] `make release-check` passes on the exact candidate.
-- [ ] Required GitHub CI matrix is green at that SHA; no known relevant flaky or skipped tests.
-- [ ] Built wheel and source distribution contain only intended public files and install in fresh environments.
+- [ ] `make -j4 release-check` passes on the exact clean source revision without uncommitted workflow edits.
+- [ ] Required GitHub CI matrix (Python 3.10-3.14, Node 24) is green at that SHA; no known relevant flaky or skipped tests.
+- [ ] Built wheel and source distribution contain only intended public files, match clean-source provenance, and install in fresh environments.
 - [ ] CLI, exit status, deadlines, concurrent cancellation, recovery, checkpoint and failure-path tests pass.
 - [ ] Target Linux/Python environments and actual host compatibility evidence are documented.
 - [ ] Existing PollGuard deployment and retained jobs have a side-by-side upgrade and rollback plan.
