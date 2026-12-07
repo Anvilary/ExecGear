@@ -11,7 +11,7 @@
 | `wait ID [--until NAME]` | Block until terminal state, or an explicitly declared checkpoint if requested and still running. |
 | `status ID` | Nonblocking snapshot of current or terminal state. |
 | `cancel ID` | Request cancellation for a running job and block for its terminal outcome. Repeat on a terminal job to retrieve its result. |
-| `list` | Emit one compact JSON line per retained job, in ID order, without diagnostic tails. A corrupt job can cause a nonzero exit after earlier lines. |
+| `list` | Emit one compact JSON line per retained job, in ID order, without diagnostic tails. Damaged jobs are identified on stderr; healthy jobs are still listed and the aggregate exit is 125. |
 | `mark NAME` | Send a notification for a declared checkpoint in the current workload. Exit zero acknowledges the message, not necessarily publication. |
 
 Timeouts are finite positive seconds, up to 604800 (one week); omission means no deadline. Up to 16 unique checkpoints can be declared. Checkpoint names use 1 to 48 ASCII letters/digits/underscore/hyphen, starting with a letter or digit. IDs use 32 lowercase hex characters.
@@ -26,11 +26,11 @@ Arguments are passed as argv without an implicit shell. Working directory and en
 | --- | --- |
 | `job`, `state`, `log` | ID, observed state, absolute log path. |
 | `returncode` | Signed workload return code where known; `null` if unknown or not launched. Omitted while running. |
-| `bytes` | Log size observed when the terminal state was committed. Not a guarantee of later size for escaping or not-yet-reaped descendants. |
+| `bytes` | Log size observed at finalization, or `null` with `diagnostic_error` if unavailable. Not a guarantee of later size for escaping or not-yet-reaped descendants. |
 | `checkpoint` | Name of an observed nonterminal milestone. |
 | `error` | Bounded workload launch or supervisor error, when available. |
 | `tail` | Up to the last 1024 raw log bytes, decoded with replacement and JSON escaped, for relevant failure outcomes. |
-| `diagnostic_error` | Bounded reason the optional failure tail could not be read. An authoritative exit status is preserved. |
+| `diagnostic_error` | Bounded reason the diagnostic log or its metadata is unavailable or no longer identifies the original log. An authoritative exit status is preserved. |
 
 The output is compact JSON, not a typed RPC protocol. Unknown future fields should be tolerated by callers. Read `state`; `returncode` and the CLI exit code have different meanings.
 

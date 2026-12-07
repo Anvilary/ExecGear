@@ -248,6 +248,53 @@ raise SystemExit(cli.main(sys.argv[1:]))
         self.assertIn(b"inconsistent", p.stderr)
         self.assertEqual(p.stdout, b"")
 
+    def test_impossible_returncodes_fail_closed(self):
+        r = self.result(self.cli("run", "--", PY, "-c", "raise SystemExit(47)"), 47)
+        path = self.root / r["job"] / "state.json"
+        state = json.loads(path.read_text())
+        for rc in (256, 512, -128, -signal.NSIG, True, 1.5):
+            with self.subTest(rc=rc):
+                path.write_text(json.dumps(state | {"returncode": rc}))
+                p = self.cli("wait", r["job"])
+                self.assertEqual(p.returncode, 125)
+                self.assertIn(b"invalid return code", p.stderr)
+                self.assertEqual(p.stdout, b"")
+        for rc in (1, 255, -signal.SIGTERM, -(signal.NSIG - 1)):
+            with self.subTest(rc=rc):
+                path.write_text(json.dumps(state | {"returncode": rc}))
+                self.assertEqual(self.result(self.cli("wait", r["job"]), rc if rc > 0 else 128 - rc)["returncode"], rc)
+
+    def test_log_removed_or_replaced_before_finalization(self):
+        for rc in (0, 47):
+            for replace in (False, True):
+                with self.subTest(rc=rc, replace=replace):
+                    code = f"""import os, pathlib
+p = pathlib.Path(os.environ["EXECGEAR_HOME"]) / os.environ["EXECGEAR_JOB"] / "output.log"
+os.write(1, b"original")
+p.unlink()
+if {replace!r}:
+    p.write_text("replacement")
+raise SystemExit({rc})
+"""
+                    r = self.result(self.cli("run", "--timeout", "4", "--", PY, "-c", code), rc)
+                    self.assertEqual(r["returncode"], rc)
+                    self.assertEqual(r["state"], "failed" if rc else "succeeded")
+                    self.assertEqual(r["bytes"], 8)
+                    self.assertIn("diagnostic_error", r)
+                    self.assertNotIn("tail", r)
+                    self.assertEqual(self.result(self.cli("wait", r["job"]), rc), r)
+
+    def test_list_continues_past_damaged_job(self):
+        good = self.result(self.cli("run", "--", "true"))
+        bad = self.root / ("0" * 32)
+        bad.mkdir(mode=0o700)
+        (bad / "gate-").touch()
+        (bad / "state.json").write_text("invalid json")
+        p = self.cli("list")
+        self.assertEqual(p.returncode, 125)
+        self.assertIn(bad.name.encode(), p.stderr)
+        self.assertEqual([json.loads(line)["job"] for line in p.stdout.splitlines()], [good["job"]])
+
     def test_missing_log_preserves_authoritative_failure(self):
         r = self.result(self.cli("run", "--", PY, "-c", "raise SystemExit(47)"), 47)
         Path(r["log"]).unlink()

@@ -9,10 +9,52 @@ import tarfile
 import tempfile
 import venv
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"__init__.py", "__main__.py", "cli.py", "control.py", "jobs.py", "results.py", "state.py", "supervisor.py"}
+
+
+def sdist_source_files(root=ROOT):
+    # The manifest is an explicit list, never a recursive wildcard over local files.
+    files = set()
+    for line in (root / "MANIFEST.in").read_text().splitlines():
+        if line.startswith("include "):
+            files.update(line.split()[1:])
+        elif line.strip():
+            raise ValueError("unexpected source manifest directive")
+    return files
+
+
+def verify_sdist(path, root=ROOT):
+    expected = sdist_source_files(root)
+    generated = {"PKG-INFO", "setup.cfg"} | {
+        "execgear.egg-info/" + name for name in (
+            "PKG-INFO", "SOURCES.txt", "dependency_links.txt", "entry_points.txt",
+            "requires.txt", "top_level.txt",
+        )
+    }
+    allowed = expected | generated
+    directories = {str(parent) for name in allowed for parent in PurePosixPath(name).parents}
+    seen = set()
+    prefix = path.name.removesuffix(".tar.gz")
+    with tarfile.open(path) as archive:
+        for item in archive.getmembers():
+            parts = PurePosixPath(item.name).parts
+            if not parts or parts[0] != prefix or ".." in parts:
+                raise ValueError("unexpected sdist path: " + item.name)
+            relative = str(PurePosixPath(*parts[1:]))
+            if item.isdir() and relative in directories:
+                continue
+            if not item.isfile() or relative not in allowed or relative in seen:
+                raise ValueError("unexpected or duplicate sdist member: " + item.name)
+            seen.add(relative)
+            if relative in expected:
+                with archive.extractfile(item) as stream:
+                    if stream.read() != (root / relative).read_bytes():
+                        raise ValueError("sdist source mismatch: " + relative)
+    if missing := expected - seen:
+        raise ValueError("missing sdist files: " + ", ".join(sorted(missing)))
 
 
 def main():
@@ -28,11 +70,8 @@ def main():
         modules = {n.split("/", 1)[1] for n in names if n.startswith("execgear/")}
         if modules != ALLOWED or any(not (n.startswith("execgear/") or ".dist-info/" in n) for n in names):
             raise SystemExit("unexpected wheel contents")
-    with tarfile.open(sdists[0]) as archive:
-        for item in archive.getmembers():
-            relative = item.name.split("/", 1)[-1]
-            if any(part in relative for part in ("evidence/", "benchmarks/live/", "pollguard.py", "auth.json")):
-                raise SystemExit("private or obsolete file in sdist: " + relative)
+    verify_sdist(sdists[0])
+    print("Source distribution contents: PASS (explicit source manifest)")
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         # Rebuild the sdist offline with the already installed development backend.

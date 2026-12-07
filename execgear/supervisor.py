@@ -12,7 +12,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from .control import cancel_pending, request_cancel
-from .state import finish, load_state, open_regular, store
+from .state import finish, load_state, log_metadata, open_regular, store
 
 GRACE = 1.0
 
@@ -91,7 +91,8 @@ def supervise(d, timeout, gates, fifo, cmd):
             # Signal while the leader's PID is still reserved, then reap it exactly once.
             kill_group(p, signal.SIGKILL)
             rc = reap(p)
-        return {"state": reason or ("succeeded" if rc == 0 else "failed"), "returncode": rc}
+        return ({"state": reason or ("succeeded" if rc == 0 else "failed"), "returncode": rc}
+                | log_metadata(d, log.fileno()))
 
 
 def worker_main():

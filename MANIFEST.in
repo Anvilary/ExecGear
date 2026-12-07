@@ -1,13 +1,13 @@
 include LICENSE NOTICE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md Makefile
+include MANIFEST.in pyproject.toml
 include .github/RELEASE_CHECKLIST.md
-recursive-include docs *.md
-recursive-include integrations *.md *.js
-recursive-include tests *.py *.cjs
-recursive-include tooling *.py
-recursive-include benchmarks *.py *.md
-prune evidence
-prune benchmarks/live
-prune benchmarks/agy
-prune benchmarks/codex
-prune integrations/agy
-exclude pollguard.py
+include docs/README.md docs/agent-integrations.md docs/architecture.md docs/benchmarks.md
+include docs/cli-reference.md docs/compatibility.md docs/development.md docs/installation.md
+include docs/job-lifecycle.md docs/recovery.md docs/security.md
+include execgear/__init__.py execgear/__main__.py execgear/cli.py execgear/control.py
+include execgear/jobs.py execgear/results.py execgear/state.py execgear/supervisor.py
+include integrations/antigravity/SKILL.md integrations/claude-code/SKILL.md
+include integrations/codex/cell.js integrations/codex/native.cell.js
+include tests/__init__.py tests/test_cli.py tests/test_internal.py tests/test_cell.cjs tests/test_release.py
+include tooling/check_docs.py tooling/smoke_package.py
+include benchmarks/README.md benchmarks/measure.py benchmarks/workloads.py

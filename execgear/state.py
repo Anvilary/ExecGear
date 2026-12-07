@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import signal
 import stat
 import tempfile
 import time
@@ -84,9 +85,13 @@ def load_state(d):
     if not isinstance(phase, str) or phase not in TERMINAL | {"running"}:
         raise ValueError("invalid persisted job state")
     if phase in TERMINAL:
-        if "returncode" not in state or type(state.get("bytes")) is not int or state["bytes"] < 0:
+        size = state.get("bytes")
+        diagnostic = state.get("diagnostic_error")
+        if ("returncode" not in state or "bytes" not in state
+                or (size is None and not (isinstance(diagnostic, str) and diagnostic))
+                or (size is not None and (type(size) is not int or size < 0))):
             raise ValueError("incomplete terminal job metadata")
-        if rc is not None and type(rc) is not int:
+        if rc is not None and (type(rc) is not int or not -(signal.NSIG - 1) <= rc <= 255):
             raise ValueError("invalid return code")
         if (phase == "succeeded" and rc != 0
                 or phase == "failed" and (rc is None or rc == 0)
@@ -100,7 +105,26 @@ def load_state(d):
     return state
 
 
+def log_metadata(d, fd=None):
+    """Capture diagnostic metadata without making it a prerequisite for an outcome."""
+    try:
+        if fd is None:
+            with os.fdopen(open_regular(d / "output.log", os.O_RDONLY), "rb") as log:
+                return {"bytes": os.fstat(log.fileno()).st_size}
+        original = os.fstat(fd)
+        metadata = {"bytes": original.st_size}
+        try:
+            current = (d / "output.log").lstat()
+            if not stat.S_ISREG(current.st_mode) or not os.path.samestat(original, current):
+                raise ValueError("output.log no longer identifies the original log")
+        except (OSError, ValueError) as exc:
+            metadata["diagnostic_error"] = str(exc)[:512]
+        return metadata
+    except (OSError, ValueError) as exc:
+        return {"bytes": None, "diagnostic_error": str(exc)[:512]}
+
+
 def finish(d, state, result):
-    with os.fdopen(open_regular(d / "output.log", os.O_RDONLY), "rb") as log:
-        size = os.fstat(log.fileno()).st_size
-    store(d / "state.json", state | result | {"finished": time.time(), "bytes": size})
+    if "bytes" not in result:
+        result = result | log_metadata(d)
+    store(d / "state.json", state | result | {"finished": time.time()})

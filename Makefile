@@ -20,6 +20,7 @@ build:
 	$(PY) -m build --no-isolation
 smoke:
 	$(PY) tooling/smoke_package.py
-release-check: check test build smoke
+release-check: check test build
+	$(MAKE) smoke
 clean:
 	rm -rf build dist execgear.egg-info .ruff_cache .pytest_cache

@@ -7,10 +7,11 @@ from .state import open_regular
 
 
 def report(d, state, *, diagnostic=True):
-    result = {k: state[k] for k in ("job", "state", "returncode", "log", "checkpoint", "bytes", "error") if k in state}
+    result = {k: state[k] for k in ("job", "state", "returncode", "log", "checkpoint", "bytes", "error", "diagnostic_error") if k in state}
     phase = state["state"]
     rc = state.get("returncode")
-    if diagnostic and phase in {"failed", "cancelled", "timed_out", "supervisor_error", "lost"}:
+    if (diagnostic and "diagnostic_error" not in result
+            and phase in {"failed", "cancelled", "timed_out", "supervisor_error", "lost"}):
         try:
             with os.fdopen(open_regular(d / "output.log", os.O_RDONLY), "rb") as log:
                 log.seek(max(0, os.fstat(log.fileno()).st_size - 1024))

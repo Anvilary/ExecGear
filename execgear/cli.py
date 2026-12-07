@@ -79,11 +79,16 @@ def cli(argv=None):
         print(d.name, flush=True)
         return 0
     if op == "list":
+        errors = False
         for path in sorted(home().iterdir()):
             if JOB.fullmatch(path.name):
-                d = job_path(path.name)
-                report(d, observe(d, block=False), diagnostic=False)
-        return 0
+                try:
+                    d = job_path(path.name)
+                    report(d, observe(d, block=False), diagnostic=False)
+                except (ValueError, OSError) as exc:
+                    print(f"execgear: job {path.name}: {exc}", file=sys.stderr)
+                    errors = True
+        return 125 if errors else 0
     if op == "mark":
         d = job_path(os.environ.get("EXECGEAR_JOB", ""))
         if args.name not in load_state(d)["checkpoints"]:

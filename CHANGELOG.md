@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3 (unreleased)
+
+- Reject impossible persisted workload exit codes instead of allowing shell status truncation.
+- Preserve authoritative outcomes when diagnostic logs are missing or replaced during finalization.
+- Continue listing healthy jobs when another job record is damaged.
+- Order release artifact smoke checks after the build, including parallel Make invocations.
+- Verify source distribution contents against an explicit manifest and source bytes.
+- Initialize private state and unique diagnostic logs in Codex examples; clarify verified release installation.
+
 ## 0.1.2 (2026-12-06)
 
 - Rename PollGuard to ExecGear, the first Anvilary Gear Series utility.

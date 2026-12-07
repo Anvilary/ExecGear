@@ -11,7 +11,7 @@ make smoke
 make release-check
 ```
 
-The runtime has no third-party dependencies. The development extra supplies formatting/lint and build tooling; Node.js is used only for the offline Codex recipe test. All process tests create isolated state and use bounded fixtures. They must not touch real agent configuration or production job directories.
+The runtime has no third-party dependencies. The development extra supplies formatting/lint and build tooling; Node.js is used only for the offline Codex recipe test; GNU Make is required for release-gate ordering tests. All process tests create isolated state and use bounded fixtures. They must not touch real agent configuration or production job directories.
 
 ## Verification tiers
 
@@ -24,4 +24,4 @@ The lifecycle regressions cover inherited ignored `SIGCHLD`, cancellation in the
 
 ## Release
 
-Use [the release checklist](../.github/RELEASE_CHECKLIST.md) at a pinned candidate revision. Re-run affected gates if the candidate changes. Historical private research is not part of the distributable package. Check both the current tree and reachable Git history before making the repository public. Do not publish a release or package until the maintainer approves the exact candidate and its evidence.
+Use [the release checklist](../.github/RELEASE_CHECKLIST.md) at a pinned candidate revision. Build publishable artifacts in a fresh checkout or tracked-only source export, never in a working directory containing private untracked or ignored material. Re-run affected gates if the candidate changes. Historical private research is not part of the distributable package. Check both the current tree and reachable Git history before making the repository public. Do not publish a release or package until the maintainer approves the exact candidate and its evidence.

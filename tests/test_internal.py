@@ -45,6 +45,17 @@ class Internals(unittest.TestCase):
             supervisor.reap(p)
         self.assertIsNone(p.returncode)
 
+    def test_finish_without_diagnostics_preserves_outcome(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / ("a" * 32)
+            d.mkdir(mode=0o700)
+            state.finish(d, {"job": d.name, "checkpoints": []},
+                         {"state": "failed", "returncode": 47})
+            result = state.load_state(d)
+            self.assertEqual(result["returncode"], 47)
+            self.assertIsNone(result["bytes"])
+            self.assertIn("diagnostic_error", result)
+
     def test_state_file_is_private(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "state.json"

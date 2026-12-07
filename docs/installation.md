@@ -13,7 +13,7 @@ python3 -m venv .venv
 
 Use `pipx install .` from a checked-out, trusted release revision if you prefer a CLI on PATH. Installation from a package index (`pipx install execgear`) is appropriate only after an official package release is published. Verify the package's origin before installing it.
 
-For an official wheel downloaded from a release, verify its checksum first and then install that specific artifact:
+For an official wheel, download the wheel, source distribution and `SHA256SUMS` from [GitHub Releases](https://github.com/Anvilary/ExecGear/releases/latest) into the same directory. Verify the checksums first and then install the specific wheel:
 
 ```bash
 sha256sum -c SHA256SUMS

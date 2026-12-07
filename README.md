@@ -36,6 +36,10 @@ ExecGear separates the command lifecycle from its observer. It provides:
 
 Linux with working pidfds (kernel 5.3 or later), Python 3.10 or later, and a private local filesystem supporting `flock`, FIFOs and atomic rename. See [Compatibility](docs/compatibility.md) for verified scope and limitations.
 
+### Install a verified release
+
+Download the wheel, source distribution and `SHA256SUMS` from [GitHub Releases](https://github.com/Anvilary/ExecGear/releases/latest). Verify the checksum before installing the downloaded wheel with `pipx`. See the [installation guide](docs/installation.md) for the exact commands and rollback guidance.
+
 ### Install from source
 
 ```bash

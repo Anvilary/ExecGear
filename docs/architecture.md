@@ -36,7 +36,7 @@ flowchart TD
 - Only the detached worker signals its own workload group, before reaping the leader. Observers do not signal persisted PIDs.
 - The worker explicitly restores `SIGCHLD` to default before spawning. The authoritative exit code comes from `waitpid`, not a guessed success fallback.
 - A job directory is published only after state, gates and control FIFO exist. Gates are inherited by the worker, not by the workload.
-- A terminal state is published before remaining gates are released. If the owner disappears first, an observer reports `lost` rather than inferring a result.
+- A terminal state is published before remaining gates are released. Diagnostic log failures do not discard a known workload outcome. If the owner disappears first, an observer reports `lost` rather than inferring a result.
 - Cancellation is latched during foreground admission. The persisted cancellation request also survives a full control FIFO; the FIFO is a notification channel.
 - Worker code is imported from the exact package used by the CLI in an isolated interpreter, not from an arbitrary workload cwd or `PYTHONPATH`.
 - The supervisor owns transitions; observers format results and do not rewrite job metadata.
