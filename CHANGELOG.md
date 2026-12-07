@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3 (unreleased)
+## 0.1.3 (2026-12-07)
 
 - Reject impossible persisted workload exit codes instead of allowing shell status truncation.
 - Preserve authoritative outcomes when diagnostic logs are missing or replaced during finalization.
